@@ -541,7 +541,7 @@
 }
 
 .reception-banner {
-  background-image: linear-gradient(rgba(30, 38, 28, 0.08), rgba(25, 33, 23, 0.28)), url('../img/Recepci%C3%B3n%20nupcial.png');
+  background-image: linear-gradient(rgba(30, 38, 28, 0.08), rgba(25, 33, 23, 0.28)), url('../assets/salonboda.jpeg');
   background-color: var(--olive-dark);
 }
 
