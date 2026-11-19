@@ -67,13 +67,23 @@ async function downloadTicketPdf(guestName) {
       windowWidth: 1100,
       scrollX: 0,
       scrollY: 0,
-      onclone: (doc) => {
+      onclone: async (doc) => {
         const ticket = doc.getElementById('weddingTicket');
         const stage = doc.createElement('div');
         stage.style.cssText = 'position:absolute;left:0;top:0;width:780px;background:#f6efe2;z-index:999999;padding:0;margin:0;';
         doc.body.appendChild(stage);
         stage.appendChild(ticket);
-        ticket.style.cssText = 'width:780px;min-width:780px;height:auto;min-height:330px;margin:0;border-radius:0;box-shadow:none;transform:none;display:flex;flex-direction:row;';
+        ticket.classList.add('ticket-pdf-layout');
+        await doc.fonts.ready;
+
+        const name = ticket.querySelector('.ticket-guest-name');
+        name.style.whiteSpace = 'nowrap';
+        for (let size = 17; size >= 12; size--) {
+          name.style.fontSize = size + 'px';
+          if (name.scrollWidth <= name.clientWidth) return;
+        }
+        // Exceptional names stay complete, with room to grow within their own row.
+        name.style.whiteSpace = 'normal';
       }
     });
 

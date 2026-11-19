@@ -669,3 +669,59 @@
   background: #1eb756;
   transform: translateY(-2px);
 }
+
+/* Stable desktop layout for the isolated PDF capture. */
+.wedding-ticket.ticket-pdf-layout {
+  width: 780px;
+  min-width: 780px;
+  min-height: 390px;
+  height: auto;
+  margin: 0;
+  border-radius: 0;
+  box-shadow: none;
+  flex-direction: row;
+}
+
+.ticket-pdf-layout .ticket-main-body {
+  justify-content: flex-start;
+  gap: 14px;
+}
+
+.ticket-pdf-layout .ticket-couple-names {
+  line-height: 1.42;
+  transform: translateY(-7px);
+}
+
+.ticket-pdf-layout .ticket-guest-box,
+.ticket-pdf-layout .ticket-venues-grid {
+  padding-block: 12px 16px;
+}
+
+.ticket-pdf-layout .seal-inner {
+  align-items: center;
+}
+
+.ticket-pdf-layout .ticket-qty-num {
+  line-height: 1.45;
+  transform: translateY(-5px);
+}
+
+.ticket-pdf-layout .ticket-qty-label {
+  line-height: 1.4;
+}
+
+.ticket-pdf-layout .ticket-date-bar {
+  min-height: 36px;
+  padding-block: 4px 10px;
+}
+
+.ticket-pdf-layout .t-name {
+  font-size: 0.74rem;
+  line-height: 1.4;
+}
+
+.ticket-pdf-layout .stub-brand {
+  line-height: 1.25;
+  padding: 0;
+  transform: translateY(-5px);
+}
