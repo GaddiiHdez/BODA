@@ -41,12 +41,39 @@ function initCountdown() {
   const hoursEl = document.getElementById('hours');
   const minutesEl = document.getElementById('minutes');
   const secondsEl = document.getElementById('seconds');
+  const muteBtn = document.getElementById('countdownMuteBtn');
 
   let activeStage = 'before';
   let timerId = null;
   let lastSecStr = '';
   let tickFlip = false;
   let dockingRaf = null;
+  let isTickMuted = false;
+
+  try {
+    isTickMuted = localStorage.getItem('countdown_tick_muted') === '1';
+  } catch (err) {
+    isTickMuted = false;
+  }
+
+  function syncMuteButton() {
+    if (!muteBtn) return;
+    muteBtn.classList.toggle('is-muted', isTickMuted);
+    muteBtn.setAttribute('aria-pressed', String(isTickMuted));
+    muteBtn.title = isTickMuted ? 'Activar sonido del segundero' : 'Silenciar segundero';
+    muteBtn.setAttribute('aria-label', muteBtn.title);
+  }
+
+  if (muteBtn) {
+    syncMuteButton();
+    muteBtn.addEventListener('click', () => {
+      isTickMuted = !isTickMuted;
+      syncMuteButton();
+      try {
+        localStorage.setItem('countdown_tick_muted', isTickMuted ? '1' : '0');
+      } catch (err) {}
+    });
+  }
 
   // Mantiene el contador flotante en toda la invitación; solo desaparece / vuelve a su sitio
   // mientras la sección original del contador (#countdownGalaStage) está visible en pantalla.
@@ -107,7 +134,7 @@ function initCountdown() {
         lastSecStr = secStr;
         pulseDigit(secondsEl);
         tickFlip = !tickFlip;
-        if (typeof window.playClockTick === 'function') {
+        if (!isTickMuted && typeof window.playClockTick === 'function') {
           window.playClockTick(tickFlip);
         }
       }

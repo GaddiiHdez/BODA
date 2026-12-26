@@ -950,3 +950,55 @@ body.curtain-open .countdown-grid.is-floating {
     animation: none !important;
   }
 }
+
+/* Botón discreto para mutear el segundero del contador */
+.countdown-mute-btn {
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  align-self: center;
+  flex-shrink: 0;
+  margin-left: 2px;
+  background: rgba(255, 255, 255, 0.72);
+  border: 1px solid rgba(196, 158, 85, 0.45);
+  color: #4e5e4b;
+  cursor: pointer;
+  transition: background 0.2s ease, color 0.2s ease, border-color 0.2s ease, transform 0.2s ease;
+}
+
+.countdown-mute-btn:hover {
+  background: rgba(247, 237, 215, 0.92);
+  border-color: rgba(196, 158, 85, 0.8);
+  color: #2d382b;
+  transform: scale(1.06);
+}
+
+.countdown-mute-btn .icon-sound-off {
+  display: none;
+}
+
+.countdown-mute-btn.is-muted {
+  color: #8f6b2e;
+  background: rgba(247, 237, 215, 0.65);
+}
+
+.countdown-mute-btn.is-muted .icon-sound-on {
+  display: none;
+}
+
+.countdown-mute-btn.is-muted .icon-sound-off {
+  display: block;
+}
+
+.countdown-grid.is-floating .countdown-mute-btn {
+  width: 26px;
+  height: 26px;
+}
+
+.countdown-grid.is-floating .countdown-mute-btn svg {
+  width: 12px;
+  height: 12px;
+}
