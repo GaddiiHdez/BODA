@@ -1,0 +1,478 @@
+/* ========================================================
+   TARJETAS IMPRIMIBLES QR (HOJA TAMAÑO CARTA · 4 × VERTICAL)
+   Estética unificada: Verde Olivo, Arena Crema y Oro
+======================================================== */
+
+/* --- 1. BOTONES EN LA SECCIÓN DEL QR --- */
+.qr-actions-stack {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  max-width: 280px;
+}
+
+.qr-actions-stack .btn {
+  width: 100%;
+  justify-content: center;
+}
+
+.btn-olive-gold {
+  background: linear-gradient(135deg, #5d7057 0%, #465742 100%);
+  color: #fffaf0;
+  border: 1.5px solid #c9a763;
+  box-shadow: 0 8px 22px rgba(45, 56, 43, 0.18), inset 0 1px 0 rgba(255, 255, 255, 0.2);
+}
+
+.btn-olive-gold:hover:not(:disabled) {
+  background: linear-gradient(135deg, #4e6049 0%, #3a4937 100%);
+  color: #ffffff;
+  border-color: #d4b475;
+  transform: translateY(-2px);
+  box-shadow: 0 12px 26px rgba(45, 56, 43, 0.24), inset 0 1px 0 rgba(255, 255, 255, 0.25);
+}
+
+.btn-olive-gold:disabled {
+  opacity: 0.78;
+  cursor: wait;
+  transform: none;
+}
+
+.btn-qr-print {
+  padding: 10px 16px;
+  font-size: 0.78rem;
+  letter-spacing: 0.3px;
+  line-height: 1.25;
+  white-space: nowrap;
+}
+
+.qr-actions-stack .btn svg {
+  flex-shrink: 0;
+}
+
+.qr-print-meta {
+  font-size: 0.69rem;
+  color: var(--olive-primary);
+  letter-spacing: 0.3px;
+  margin-bottom: 4px;
+  opacity: 0.9;
+}
+
+/* --- 2. HOJA TAMAÑO CARTA PARA CAPTURA PDF (8.5 × 11 in = 816 × 1056 px @ 96dpi) --- */
+.qr-print-stage {
+  position: fixed;
+  left: -10000px;
+  top: 0;
+  width: 816px;
+  height: 1056px;
+  overflow: hidden;
+  z-index: -1;
+  pointer-events: none;
+}
+
+.qr-print-sheet {
+  width: 816px;
+  height: 1056px;
+  background: #ffffff;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--font-sans);
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+.qr-sheet-header,
+.qr-sheet-footer {
+  position: absolute;
+  left: 0;
+  right: 0;
+  text-align: center;
+  font-family: var(--font-sans);
+  font-size: 7px;
+  letter-spacing: 1.35px;
+  color: #9b9282;
+  text-transform: uppercase;
+  line-height: 1.2;
+}
+
+.qr-sheet-header {
+  top: 15px;
+}
+
+.qr-sheet-footer {
+  bottom: 14px;
+  font-size: 6.8px;
+  letter-spacing: 0.85px;
+  text-transform: none;
+  color: #8f8778;
+}
+
+/* Cuadrícula 2 × 2 vertical (cada tarjeta: 95 × 125 mm ≈ 359 × 472 px) */
+.qr-cards-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 359px);
+  grid-template-rows: repeat(2, 472px);
+  column-gap: 24px;
+  row-gap: 24px;
+  position: relative;
+}
+
+/* Contenedor por tarjeta con marcas de corte de imprenta */
+.qr-card-slot {
+  width: 359px;
+  height: 472px;
+  position: relative;
+}
+
+.crop-mark {
+  position: absolute;
+  width: 9px;
+  height: 9px;
+  pointer-events: none;
+  box-sizing: border-box;
+}
+
+.crop-tl {
+  top: -6px;
+  left: -6px;
+  border-top: 0.8px solid #b5a992;
+  border-left: 0.8px solid #b5a992;
+}
+
+.crop-tr {
+  top: -6px;
+  right: -6px;
+  border-top: 0.8px solid #b5a992;
+  border-right: 0.8px solid #b5a992;
+}
+
+.crop-bl {
+  bottom: -6px;
+  left: -6px;
+  border-bottom: 0.8px solid #b5a992;
+  border-left: 0.8px solid #b5a992;
+}
+
+.crop-br {
+  bottom: -6px;
+  right: -6px;
+  border-bottom: 0.8px solid #b5a992;
+  border-right: 0.8px solid #b5a992;
+}
+
+/* --- 3. DISEÑO INDIVIDUAL DE CADA TARJETA DE MESA (9.5 × 12.5 CM) --- */
+.qr-print-card {
+  width: 359px;
+  height: 472px;
+  background: linear-gradient(155deg, #fdfcf9 0%, #f8f2e6 56%, #efe5d2 100%);
+  border: 1.5px solid #c9a763;
+  position: relative;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  box-sizing: border-box;
+}
+
+/* Resplandores ambientales suaves (reemplaza backdrop-filter para captura PDF limpia) */
+.qrc-orb {
+  position: absolute;
+  border-radius: 50%;
+  pointer-events: none;
+  z-index: 0;
+}
+
+.qrc-orb-gold {
+  width: 210px;
+  height: 210px;
+  top: 56px;
+  left: -65px;
+  background: radial-gradient(circle, rgba(212, 179, 111, 0.2) 0%, rgba(212, 179, 111, 0) 70%);
+}
+
+.qrc-orb-sage {
+  width: 220px;
+  height: 220px;
+  bottom: -55px;
+  right: -55px;
+  background: radial-gradient(circle, rgba(92, 111, 86, 0.16) 0%, rgba(92, 111, 86, 0) 70%);
+}
+
+/* Franja superior en Verde Olivo con sello de monograma A & E */
+.qrc-header-band {
+  height: 76px;
+  flex: 0 0 76px;
+  background: linear-gradient(135deg, #5c7056 0%, #465742 100%);
+  border-bottom: 1.5px solid #d4b475;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  position: relative;
+  z-index: 2;
+  box-shadow: inset 0 -1px 0 rgba(255, 255, 255, 0.18), inset 0 0 0 4px rgba(70, 87, 66, 0.55), inset 0 0 0 5px rgba(243, 223, 178, 0.35);
+}
+
+.qrc-monogram-seal {
+  position: relative;
+  width: 102px;
+  height: 40px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.qrc-seal-svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.qrc-brand {
+  font-family: var(--font-title);
+  font-size: 11.5px;
+  letter-spacing: 1.6px;
+  color: #f6e6c2;
+  font-weight: 700;
+  line-height: 1.25;
+  position: relative;
+  z-index: 2;
+  transform: translateY(-2px);
+}
+
+.qrc-sub-brand {
+  font-family: var(--font-title);
+  font-size: 7.4px;
+  letter-spacing: 3.4px;
+  color: #f3dfb2;
+  font-weight: 600;
+  line-height: 1.2;
+}
+
+/* Cuerpo central crema arena con marco doble y ornamentos */
+.qrc-body {
+  flex: 1;
+  min-height: 0;
+  position: relative;
+  z-index: 2;
+  padding: 18px 22px 16px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  text-align: center;
+  box-sizing: border-box;
+}
+
+.qrc-inner-frame {
+  position: absolute;
+  inset: 8px;
+  border: 1px solid rgba(201, 167, 99, 0.58);
+  pointer-events: none;
+  z-index: 1;
+}
+
+.qrc-corner {
+  position: absolute;
+  width: 24px;
+  height: 24px;
+  pointer-events: none;
+  z-index: 2;
+}
+
+.qrc-corner-tl { top: 6px; left: 6px; }
+.qrc-corner-tr { top: 6px; right: 6px; }
+.qrc-corner-bl { bottom: 6px; left: 6px; }
+.qrc-corner-br { bottom: 6px; right: 6px; }
+
+.qrc-watermark {
+  position: absolute;
+  top: 52%;
+  left: 50%;
+  width: 224px;
+  height: 224px;
+  margin-top: -112px;
+  margin-left: -112px;
+  pointer-events: none;
+  z-index: 0;
+  opacity: 0.78;
+}
+
+.qrc-date-eyebrow {
+  position: relative;
+  z-index: 2;
+  font-family: var(--font-title);
+  font-size: 7.2px;
+  letter-spacing: 2.6px;
+  color: #6b7c65;
+  font-weight: 600;
+  line-height: 1.25;
+  margin: 0;
+}
+
+.qrc-couple-wrap {
+  position: relative;
+  z-index: 2;
+  margin: -2px 0 -4px;
+}
+
+.qrc-couple-names {
+  font-family: var(--font-script);
+  font-size: 38px;
+  font-weight: 400;
+  color: #3f4f3c;
+  line-height: 1.36;
+  margin: 0;
+  white-space: nowrap;
+  transform: translateY(-2px);
+}
+
+.qrc-amp {
+  color: #c49e55;
+  font-size: 0.8em;
+  padding: 0 3px;
+}
+
+.qrc-divider-row {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  margin: -2px 0 0;
+}
+
+.qrc-crest-svg {
+  width: 66px;
+  height: 12px;
+  flex-shrink: 0;
+}
+
+.qrc-divider-diamond {
+  color: #c49e55;
+  font-size: 7px;
+  line-height: 1;
+}
+
+.qrc-photo-heading {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+}
+
+.qrc-photo-label {
+  font-family: var(--font-title);
+  font-size: 9px;
+  letter-spacing: 2.2px;
+  color: #4a5b45;
+  font-weight: 700;
+  line-height: 1.3;
+  margin: 0;
+}
+
+.qrc-photo-desc {
+  font-family: var(--font-body);
+  font-style: italic;
+  font-size: 12.6px;
+  color: #555c52;
+  line-height: 1.24;
+  max-width: 248px;
+  margin: 0;
+}
+
+/* Marco protagonista del Código QR (alto contraste garantizado) */
+.qrc-qr-frame {
+  position: relative;
+  z-index: 2;
+  padding: 6px;
+  border: 1.5px solid #c9a763;
+  border-radius: 10px;
+  background: linear-gradient(135deg, rgba(255, 255, 255, 0.92) 0%, rgba(250, 245, 235, 0.78) 100%);
+  box-shadow: 0 6px 18px rgba(72, 89, 67, 0.1), inset 0 1px 0 rgba(255, 255, 255, 0.95);
+}
+
+.qrc-qr-quiet {
+  background: #ffffff;
+  padding: 10px;
+  border-radius: 6px;
+  border: 1px solid rgba(196, 158, 85, 0.28);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.qrc-qr-img {
+  width: 126px;
+  height: 126px;
+  display: block;
+}
+
+/* Insignia inferior verde olivo para escanear */
+.qrc-scan-pill {
+  position: relative;
+  z-index: 2;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  background: linear-gradient(90deg, #54664e 0%, #62765b 50%, #54664e 100%);
+  border: 1px solid #d4b475;
+  border-radius: 5px;
+  padding: 5px 15px 6px;
+  box-shadow: 0 3px 10px rgba(72, 89, 67, 0.16), inset 0 1px 0 rgba(255, 255, 255, 0.2);
+}
+
+.qrc-pill-star {
+  color: #f3dfb2;
+  font-size: 7px;
+  line-height: 1;
+}
+
+.qrc-pill-text {
+  font-family: var(--font-title);
+  font-size: 7.2px;
+  letter-spacing: 1.55px;
+  color: #fffaf0;
+  font-weight: 600;
+  line-height: 1.25;
+  white-space: nowrap;
+}
+
+/* Cierre editorial */
+.qrc-footer {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1px;
+}
+
+.qrc-thanks {
+  font-family: var(--font-body);
+  font-style: italic;
+  font-size: 11px;
+  color: #5e645b;
+  line-height: 1.2;
+  margin: 0;
+}
+
+.qrc-location {
+  font-family: var(--font-title);
+  font-size: 6px;
+  letter-spacing: 2.1px;
+  color: #8c6d32;
+  font-weight: 700;
+  line-height: 1.3;
+  margin: 0;
+}

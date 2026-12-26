@@ -79,6 +79,7 @@ function initCopyLiverpool() {
 // Configuración y descarga del QR de Fotos de Invitados (Google Drive)
 function initDrivePhotos() {
   const GOOGLE_DRIVE_FOLDER_URL = "https://drive.google.com/drive/folders/1BodaAlexisEstefaniaDriveFolder?usp=sharing";
+  window.WEDDING_DRIVE_FOLDER_URL = GOOGLE_DRIVE_FOLDER_URL;
 
   const driveUploadBtn = document.getElementById('driveUploadBtn');
   const driveQrImage = document.getElementById('driveQrImage');

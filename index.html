@@ -27,6 +27,7 @@
   <link rel="stylesheet" href="css/components.css">
   <link rel="stylesheet" href="css/sections.css?v=salonboda">
   <link rel="stylesheet" href="css/ticket.css">
+  <link rel="stylesheet" href="css/qr-print.css">
   <link rel="stylesheet" href="css/responsive.css">
 </head>
 <body>
@@ -499,13 +500,25 @@
             </div>
 
             <p class="qr-scan-text">
-              ✨ También puedes descargar este QR para imprimir pequeñas tarjetas para las mesas de los invitados.
+              ✨ Descarga el QR suelto o la hoja tamaño carta lista para imprimir y colocar en cada mesa.
             </p>
 
-            <button class="btn btn-outline-gold btn-small" id="downloadQrBtn">
-              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg>
-              <span>Descargar Imagen del QR</span>
-            </button>
+            <div class="qr-actions-stack">
+              <button class="btn btn-olive-gold btn-small btn-qr-print" id="downloadQrCardsPdfBtn" type="button">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <polyline points="6 9 6 2 18 2 18 9"></polyline>
+                  <path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"></path>
+                  <rect x="6" y="14" width="12" height="8"></rect>
+                </svg>
+                <span>Imprimir Tarjetas (PDF)</span>
+              </button>
+              <span class="qr-print-meta">Hoja Carta · 4 tarjetas verticales (9.5 × 12.5 cm)</span>
+
+              <button class="btn btn-outline-gold btn-small" id="downloadQrBtn" type="button">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg>
+                <span>Descargar Imagen del QR</span>
+              </button>
+            </div>
           </div>
         </div>
 
@@ -822,6 +835,7 @@
   <script src="js/countdown.js"></script>
   <script src="js/audio.js"></script>
   <script src="js/ui.js"></script>
+  <script src="js/qr-cards-pdf.js"></script>
   <script src="js/calendar.js"></script>
   <script src="js/ticket.js"></script>
   <script src="js/rsvp.js"></script>
