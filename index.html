@@ -28,7 +28,7 @@
   <link rel="stylesheet" href="css/sections.css?v=salonboda">
   <link rel="stylesheet" href="css/ticket.css">
   <link rel="stylesheet" href="css/qr-print.css?v=qr2">
-  <link rel="stylesheet" href="css/celebration.css?v=gala2">
+  <link rel="stylesheet" href="css/celebration.css?v=gala5">
   <link rel="stylesheet" href="css/responsive.css">
 </head>
 <body>
@@ -121,38 +121,40 @@
         <p class="section-tagline">CADA SEGUNDO CUENTA PARA COMENZAR NUESTRA HISTORIA JUNTOS</p>
       </div>
 
-      <div class="countdown-grid reveal fade-up">
-        <div class="countdown-card">
-          <div class="card-glass">
-            <span class="countdown-value" id="days">00</span>
-            <span class="countdown-unit">Días</span>
+      <div class="countdown-gala-stage" id="countdownGalaStage">
+        <div class="countdown-grid reveal fade-up">
+          <div class="countdown-card">
+            <div class="card-glass">
+              <span class="countdown-value" id="days">00</span>
+              <span class="countdown-unit">Días</span>
+            </div>
+          </div>
+          <div class="countdown-colon">:</div>
+          <div class="countdown-card">
+            <div class="card-glass">
+              <span class="countdown-value" id="hours">00</span>
+              <span class="countdown-unit">Horas</span>
+            </div>
+          </div>
+          <div class="countdown-colon">:</div>
+          <div class="countdown-card">
+            <div class="card-glass">
+              <span class="countdown-value" id="minutes">00</span>
+              <span class="countdown-unit">Min</span>
+            </div>
+          </div>
+          <div class="countdown-colon">:</div>
+          <div class="countdown-card">
+            <div class="card-glass">
+              <span class="countdown-value" id="seconds">00</span>
+              <span class="countdown-unit">Seg</span>
+            </div>
           </div>
         </div>
-        <div class="countdown-colon">:</div>
-        <div class="countdown-card">
-          <div class="card-glass">
-            <span class="countdown-value" id="hours">00</span>
-            <span class="countdown-unit">Horas</span>
-          </div>
-        </div>
-        <div class="countdown-colon">:</div>
-        <div class="countdown-card">
-          <div class="card-glass">
-            <span class="countdown-value" id="minutes">00</span>
-            <span class="countdown-unit">Min</span>
-          </div>
-        </div>
-        <div class="countdown-colon">:</div>
-        <div class="countdown-card">
-          <div class="card-glass">
-            <span class="countdown-value" id="seconds">00</span>
-            <span class="countdown-unit">Seg</span>
-          </div>
-        </div>
-      </div>
 
-      <!-- Tarjeta de gala que reemplaza al contador al llegar el gran día -->
-      <div id="galaDayCard" class="gala-day-card" aria-live="polite" hidden></div>
+        <!-- Tarjeta de gala centrada sobre el aura difuminada del contador en 00 -->
+        <div id="galaDayCard" class="gala-day-card" aria-live="polite" hidden></div>
+      </div>
 
       <!-- Botón de agendar en calendario -->
       <div class="calendar-action reveal fade-up">
@@ -883,8 +885,8 @@
   <!-- Módulos de Lógica Interactiva -->
   <script src="js/carousel.js"></script>
   <script src="js/live-gallery.js?v=gala2"></script>
-  <script src="js/celebration.js?v=gala2"></script>
-  <script src="js/countdown.js?v=gala2"></script>
+  <script src="js/celebration.js?v=gala5"></script>
+  <script src="js/countdown.js?v=gala5"></script>
   <script src="js/audio.js"></script>
   <script src="js/ui.js?v=gala2"></script>
   <script src="js/qr-cards-pdf.js?v=qr3"></script>

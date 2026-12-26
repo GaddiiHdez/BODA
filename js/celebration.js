@@ -61,8 +61,23 @@ const STAGE_CONTENT = {
 
 let celebrationBurstRunning = false;
 let galaAudioCtx = null;
+let audioUnlockedByGesture = false;
+let cachedWatchNoiseBuffer = null;
 
-// --- EFECTOS DE SONIDO SINTETIZADOS (ARPA / CAMPANA CRISTALINA SUTIL) ---
+// Marca interacción del usuario para habilitar efectos Web Audio sin advertencias del navegador
+function bindAudioGestureUnlock() {
+  if (bindAudioGestureUnlock.done) return;
+  bindAudioGestureUnlock.done = true;
+  const unlock = () => {
+    audioUnlockedByGesture = true;
+    getGalaAudioContext();
+  };
+  document.addEventListener('pointerdown', unlock, { once: true, passive: true });
+  document.addEventListener('keydown', unlock, { once: true, passive: true });
+}
+bindAudioGestureUnlock();
+
+// --- EFECTOS DE SONIDO SINTETIZADOS (RELOJ MECÁNICO VINTAGE & ARPA CRISTALINA) ---
 function getGalaAudioContext() {
   const AudioCtx = window.AudioContext || window.webkitAudioContext;
   if (!AudioCtx) return null;
@@ -73,15 +88,97 @@ function getGalaAudioContext() {
       return null;
     }
   }
-  if (galaAudioCtx.state === 'suspended') {
+  if (galaAudioCtx.state === 'suspended' && audioUnlockedByGesture) {
     galaAudioCtx.resume().catch(() => {});
   }
   return galaAudioCtx;
 }
 
+function getWatchNoiseBuffer(ctx) {
+  if (cachedWatchNoiseBuffer && cachedWatchNoiseBuffer.sampleRate === ctx.sampleRate) {
+    return cachedWatchNoiseBuffer;
+  }
+  const length = Math.floor(ctx.sampleRate * 0.045);
+  const buffer = ctx.createBuffer(1, length, ctx.sampleRate);
+  const data = buffer.getChannelData(0);
+  for (let i = 0; i < length; i++) {
+    // Ruido con decaimiento natural rápido para simular escape mecánico metálico
+    data[i] = (Math.random() * 2 - 1) * Math.exp(-i / (ctx.sampleRate * 0.0055));
+  }
+  cachedWatchNoiseBuffer = buffer;
+  return buffer;
+}
+
 function isAudioMutedByUser() {
   const bg = document.getElementById('weddingAudio');
   return bg ? bg.volume === 0 : false;
+}
+
+// Tic-tac orgánico de reloj mecánico / vintage (escape de áncora + resonancia de caja)
+function playClockTick(isTock = false) {
+  if (!audioUnlockedByGesture || document.hidden || isAudioMutedByUser()) return;
+  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+
+  const ctx = getGalaAudioContext();
+  if (!ctx || ctx.state !== 'running') return;
+
+  const now = ctx.currentTime;
+  const noiseBuffer = getWatchNoiseBuffer(ctx);
+
+  // 1. Impulso metálico agudo del escape (tic más brillante que tac)
+  const snapSrc = ctx.createBufferSource();
+  snapSrc.buffer = noiseBuffer;
+
+  const snapFilter = ctx.createBiquadFilter();
+  snapFilter.type = 'bandpass';
+  snapFilter.frequency.setValueAtTime(isTock ? 2350 : 3250, now);
+  snapFilter.Q.setValueAtTime(3.2, now);
+
+  const snapGain = ctx.createGain();
+  snapGain.gain.setValueAtTime(0.001, now);
+  snapGain.gain.linearRampToValueAtTime(isTock ? 0.22 : 0.26, now + 0.0015);
+  snapGain.gain.exponentialRampToValueAtTime(0.0001, now + 0.024);
+
+  snapSrc.connect(snapFilter);
+  snapFilter.connect(snapGain);
+  snapGain.connect(ctx.destination);
+
+  // 2. Cuerpo cálido resonante de latón/madera del reloj antiguo
+  const bodySrc = ctx.createBufferSource();
+  bodySrc.buffer = noiseBuffer;
+
+  const bodyFilter = ctx.createBiquadFilter();
+  bodyFilter.type = 'bandpass';
+  bodyFilter.frequency.setValueAtTime(isTock ? 820 : 1080, now);
+  bodyFilter.Q.setValueAtTime(4.5, now);
+
+  const bodyGain = ctx.createGain();
+  bodyGain.gain.setValueAtTime(0.001, now);
+  bodyGain.gain.linearRampToValueAtTime(isTock ? 0.14 : 0.11, now + 0.002);
+  bodyGain.gain.exponentialRampToValueAtTime(0.0001, now + 0.032);
+
+  bodySrc.connect(bodyFilter);
+  bodyFilter.connect(bodyGain);
+  bodyGain.connect(ctx.destination);
+
+  // 3. Golpe grave amortiguado mínimo de caja mecánica
+  const thumpOsc = ctx.createOscillator();
+  const thumpGain = ctx.createGain();
+  thumpOsc.type = 'triangle';
+  thumpOsc.frequency.setValueAtTime(isTock ? 240 : 310, now);
+  thumpOsc.frequency.exponentialRampToValueAtTime(95, now + 0.018);
+
+  thumpGain.gain.setValueAtTime(0.001, now);
+  thumpGain.gain.linearRampToValueAtTime(isTock ? 0.075 : 0.06, now + 0.0015);
+  thumpGain.gain.exponentialRampToValueAtTime(0.0001, now + 0.022);
+
+  thumpOsc.connect(thumpGain);
+  thumpGain.connect(ctx.destination);
+
+  snapSrc.start(now);
+  bodySrc.start(now);
+  thumpOsc.start(now);
+  thumpOsc.stop(now + 0.028);
 }
 
 function playBellNote(ctx, freq, startOffset, duration, peakGain = 0.055) {
@@ -265,14 +362,25 @@ function launchChampagneBurst(durationMs = 6400) {
   requestAnimationFrame(tick);
 }
 
-// Reemplaza la cuadrícula numérica del contador por la Tarjeta de Gala
+// Muestra la Tarjeta de Gala centrada sobre el aura difuminada del contador en 00:00:00:00
 function revealGalaDayCard(cfg) {
+  const stageEl = document.getElementById('countdownGalaStage');
   const grid = document.querySelector('#countdown-sec .countdown-grid');
   const calAction = document.querySelector('#countdown-sec .calendar-action');
   const heading = document.querySelector('#countdown-sec .botanical-header');
   const galaCard = document.getElementById('galaDayCard');
 
-  if (grid) grid.hidden = true;
+  ['days', 'hours', 'minutes', 'seconds'].forEach((id) => {
+    const el = document.getElementById(id);
+    if (el) el.textContent = '00';
+  });
+
+  if (grid) {
+    grid.classList.remove('climax-pulse', 'climax-zero', 'morph-out');
+    grid.classList.add('active');
+    grid.hidden = false;
+  }
+  if (stageEl) stageEl.classList.add('is-zero-aura');
   if (calAction) calAction.hidden = true;
   if (heading) heading.hidden = true;
 
@@ -294,8 +402,16 @@ function revealGalaDayCard(cfg) {
   }
 }
 
-// Secuencia clímax animada del contador: 00:00:03 → 02 → 01 → 00 → Tarjeta de Gala
-function scheduleCountdownMorphClimax(cfg) {
+// Clímax 3→2→1→00 SOLO al cruzar las 5:00 PM en vivo o en ?preview=ceremonia;
+// en recepción (6 PM) o día siguiente (casados) aparece directo el 00 difuminado con su Tarjeta de Gala.
+function handleCountdownDisplayForStage(stageKey, cfg, { isPreview = false, fromLiveTick = false } = {}) {
+  const shouldPlayClimax = stageKey === 'ceremonia' && (isPreview || fromLiveTick);
+
+  if (!shouldPlayClimax || window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    revealGalaDayCard(cfg);
+    return;
+  }
+
   const section = document.getElementById('countdown-sec');
   const grid = document.querySelector('#countdown-sec .countdown-grid');
   const daysEl = document.getElementById('days');
@@ -308,16 +424,12 @@ function scheduleCountdownMorphClimax(cfg) {
     return;
   }
 
-  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-    revealGalaDayCard(cfg);
-    return;
-  }
-
-  // Deja el contador listo en 00:00:03 hasta que entre en pantalla para que el invitado vea la transformación
+  // En transición real a las 5:00 PM el reloj ya marcó 00; en ?preview=ceremonia simulamos 3→2→1→00
+  let count = isPreview ? 3 : 0;
   if (daysEl) daysEl.textContent = '00';
   if (hoursEl) hoursEl.textContent = '00';
   if (minutesEl) minutesEl.textContent = '00';
-  if (secondsEl) secondsEl.textContent = '03';
+  if (secondsEl) secondsEl.textContent = String(count).padStart(2, '0');
 
   let started = false;
 
@@ -325,7 +437,14 @@ function scheduleCountdownMorphClimax(cfg) {
     if (started) return;
     started = true;
 
-    let count = 3;
+    if (count === 0) {
+      grid.classList.add('climax-zero');
+      playGalaChime('zero');
+      launchChampagneBurst(5400);
+      setTimeout(() => revealGalaDayCard(cfg), 700);
+      return;
+    }
+
     grid.classList.add('climax-pulse');
     playGalaChime('tick');
 
@@ -350,10 +469,7 @@ function scheduleCountdownMorphClimax(cfg) {
       launchChampagneBurst(5400);
 
       setTimeout(() => {
-        grid.classList.add('morph-out');
-        setTimeout(() => {
-          revealGalaDayCard(cfg);
-        }, 520);
+        revealGalaDayCard(cfg);
       }, 750);
     }, 850);
   }
@@ -367,8 +483,6 @@ function scheduleCountdownMorphClimax(cfg) {
     }, { threshold: 0.35 });
     io.observe(section);
 
-    // También dispara si el usuario cierra la cortinilla ya estando sobre el contador
-    section.dataset.waitClimax = '1';
     window.addEventListener('curtainClosed', () => {
       const rect = section.getBoundingClientRect();
       if (rect.top < window.innerHeight * 0.85 && rect.bottom > 80) {
@@ -437,7 +551,7 @@ function showWelcomeCurtain(stageKey, cfg, forceShow) {
 }
 
 // Aplica la transformación completa del modo Gran Día sobre Hero, Contador, Botón flotante y Galería
-function applyCelebrationStage(stageKey, { isPreview = false } = {}) {
+function applyCelebrationStage(stageKey, { isPreview = false, fromLiveTick = false } = {}) {
   const cfg = STAGE_CONTENT[stageKey];
   if (!cfg) return;
 
@@ -477,10 +591,16 @@ function applyCelebrationStage(stageKey, { isPreview = false } = {}) {
     window.activateLiveGallery({ isPreview });
   }
 
-  // Ráfaga inicial de destellos + cortinilla + animación clímax del contador al hacer scroll
+  // Quitar estado flotante al pasar a modo celebración (el contador pasa a aura 00 en su sección)
+  const grid = document.querySelector('#countdown-sec .countdown-grid');
+  if (grid) grid.classList.remove('is-floating');
+  document.body.classList.remove('countdown-floating');
+
+  // Ráfaga inicial de destellos + cortinilla + estado del contador en 00 difuminado detrás de Gala Card
   launchChampagneBurst(6500);
   showWelcomeCurtain(stageKey, cfg, isPreview);
-  scheduleCountdownMorphClimax(cfg);
+  handleCountdownDisplayForStage(stageKey, cfg, { isPreview, fromLiveTick });
 }
 
 window.applyCelebrationStage = applyCelebrationStage;
+window.playClockTick = playClockTick;

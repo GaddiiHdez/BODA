@@ -1,7 +1,9 @@
 /* ========================================================
-   CUENTA REGRESIVA & ORQUESTADOR DE ETAPAS DEL GRAN DÍA
-   Hora oficial: Tepic, Puga, Nayarit (UTC-7)
-   Vista previa manual: ?preview=hoy | ceremonia | fiesta | casados
+   CUENTA REGRESIVA FLOTANTE ACOPLABLE & ORQUESTADOR DE ETAPAS
+   - Flota centrada abajo con brillo dorado mientras estás arriba
+   - Se acopla automáticamente en su sección al hacer scroll
+   - Hora oficial: Tepic, Puga, Nayarit (UTC-7)
+   - Vista previa manual: ?preview=hoy | ceremonia | fiesta | casados
 ======================================================== */
 
 function getWeddingTimestamps() {
@@ -33,6 +35,8 @@ function initCountdown() {
   const ts = getWeddingTimestamps();
   const previewStage = resolvePreviewStage();
 
+  const stageWrap = document.getElementById('countdownGalaStage');
+  const grid = document.querySelector('#countdown-sec .countdown-grid');
   const daysEl = document.getElementById('days');
   const hoursEl = document.getElementById('hours');
   const minutesEl = document.getElementById('minutes');
@@ -41,6 +45,36 @@ function initCountdown() {
   let activeStage = 'before';
   let timerId = null;
   let lastSecStr = '';
+  let tickFlip = false;
+  let dockingRaf = null;
+
+  // Mantiene el contador flotante en toda la invitación; solo desaparece / vuelve a su sitio
+  // mientras la sección original del contador (#countdownGalaStage) está visible en pantalla.
+  function updateDockPosition() {
+    dockingRaf = null;
+    if (!stageWrap || !grid) return;
+
+    if (activeStage !== 'before' && activeStage !== 'hoy') {
+      grid.classList.remove('is-floating');
+      document.body.classList.remove('countdown-floating');
+      return;
+    }
+
+    const rect = stageWrap.getBoundingClientRect();
+    const originalVisibleInViewport = rect.top < window.innerHeight - 30 && rect.bottom > 70;
+    const shouldFloat = !originalVisibleInViewport;
+
+    grid.classList.toggle('is-floating', shouldFloat);
+    document.body.classList.toggle('countdown-floating', shouldFloat);
+  }
+
+  function scheduleDockCheck() {
+    if (dockingRaf) return;
+    dockingRaf = requestAnimationFrame(updateDockPosition);
+  }
+
+  window.addEventListener('scroll', scheduleDockCheck, { passive: true });
+  window.addEventListener('resize', scheduleDockCheck, { passive: true });
 
   function pulseDigit(el) {
     if (!el) return;
@@ -72,15 +106,20 @@ function initCountdown() {
       if (secStr !== lastSecStr) {
         lastSecStr = secStr;
         pulseDigit(secondsEl);
+        tickFlip = !tickFlip;
+        if (typeof window.playClockTick === 'function') {
+          window.playClockTick(tickFlip);
+        }
       }
     }
   }
 
-  function applyStageIfChanged(stage, isPreview) {
+  function applyStageIfChanged(stage, isPreview, fromLiveTick) {
     if (stage === activeStage || stage === 'before') return;
     activeStage = stage;
+    updateDockPosition();
     if (typeof window.applyCelebrationStage === 'function') {
-      window.applyCelebrationStage(stage, { isPreview });
+      window.applyCelebrationStage(stage, { isPreview, fromLiveTick });
     }
   }
 
@@ -90,9 +129,12 @@ function initCountdown() {
       renderDigits(simulatedEnd - Date.now());
       timerId = setInterval(() => renderDigits(simulatedEnd - Date.now()), 1000);
     }
-    applyStageIfChanged(previewStage, true);
+    applyStageIfChanged(previewStage, true, false);
+    updateDockPosition();
     return;
   }
+
+  let firstCheck = true;
 
   function updateCountdown() {
     const now = Date.now();
@@ -102,7 +144,9 @@ function initCountdown() {
       renderDigits(ts.ceremony - now);
     }
 
-    applyStageIfChanged(stage, false);
+    const crossedInLive = !firstCheck && (activeStage === 'before' || activeStage === 'hoy') && stage === 'ceremonia';
+    firstCheck = false;
+    applyStageIfChanged(stage, false, crossedInLive);
 
     if (stage === 'casados' && timerId) {
       clearInterval(timerId);
@@ -112,4 +156,5 @@ function initCountdown() {
 
   timerId = setInterval(updateCountdown, 1000);
   updateCountdown();
+  updateDockPosition();
 }
