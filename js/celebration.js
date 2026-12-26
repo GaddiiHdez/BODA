@@ -62,7 +62,8 @@ const STAGE_CONTENT = {
 let celebrationBurstRunning = false;
 let galaAudioCtx = null;
 let audioUnlockedByGesture = false;
-let cachedWatchNoiseBuffer = null;
+let cachedWatchBuffers = null;
+let watchVariationIndex = 0;
 
 // Marca interacción del usuario para habilitar efectos Web Audio sin advertencias del navegador
 function bindAudioGestureUnlock() {
@@ -94,19 +95,83 @@ function getGalaAudioContext() {
   return galaAudioCtx;
 }
 
-function getWatchNoiseBuffer(ctx) {
-  if (cachedWatchNoiseBuffer && cachedWatchNoiseBuffer.sampleRate === ctx.sampleRate) {
-    return cachedWatchNoiseBuffer;
-  }
-  const length = Math.floor(ctx.sampleRate * 0.045);
-  const buffer = ctx.createBuffer(1, length, ctx.sampleRate);
+// Síntesis física modal de escape de áncora + caja de latón/madera (sin osciladores pulsantes)
+function buildWatchBeatBuffer(ctx, isTock, variantIndex) {
+  const sr = ctx.sampleRate;
+  const len = Math.floor(sr * 0.030);
+  const buffer = ctx.createBuffer(1, len, sr);
   const data = buffer.getChannelData(0);
-  for (let i = 0; i < length; i++) {
-    // Ruido con decaimiento natural rápido para simular escape mecánico metálico
-    data[i] = (Math.random() * 2 - 1) * Math.exp(-i / (ctx.sampleRate * 0.0055));
+
+  // Pequeña variación orgánica entre dientes del engranaje
+  const detune = variantIndex === 0 ? 1.0 : 1.018;
+  const preDelay = (isTock ? 0.0049 : 0.0040) * (variantIndex === 0 ? 1.0 : 0.94);
+
+  const modes = isTock
+    ? [
+        [940 * detune, 0.28, 0.0023],
+        [1730 * detune, 0.29, 0.0015],
+        [2960 * detune, 0.21, 0.0010],
+        [4450 * detune, 0.08, 0.00055]
+      ]
+    : [
+        [1240 * detune, 0.24, 0.0021],
+        [2210 * detune, 0.30, 0.0014],
+        [3680 * detune, 0.24, 0.0009],
+        [5400 * detune, 0.10, 0.0005]
+      ];
+
+  let seed = (isTock ? 9137 : 4219) + variantIndex * 733;
+  const nextRand = () => {
+    seed = (seed * 1664525 + 1013904223) >>> 0;
+    return (seed / 4294967296) * 2 - 1;
+  };
+
+  const addMicroHit = (t0, ampScale, phaseJitter) => {
+    const idx0 = Math.floor(t0 * sr);
+    let prev = 0;
+    for (let i = idx0; i < len; i++) {
+      const dt = (i - idx0) / sr;
+      const att = Math.min(1, dt / 0.00022);
+      let val = 0;
+      for (let m = 0; m < modes.length; m++) {
+        const [freq, amp, tau] = modes[m];
+        const ph = phaseJitter * (m + 1);
+        val += att * amp * Math.exp(-dt / tau) * Math.sin(2 * Math.PI * freq * dt + ph);
+      }
+      prev = 0.56 * prev + 0.44 * nextRand();
+      val += 0.19 * att * Math.exp(-dt / 0.00075) * prev;
+      data[i] += val * ampScale;
+    }
+  };
+
+  // 1) Pre-clic sutil al liberar el diente, 2) Golpe del áncora, 3) Micro-eco de caja
+  addMicroHit(0, 0.27, 0.5);
+  addMicroHit(preDelay, 0.94, 1.2);
+  addMicroHit(preDelay + 0.0013, 0.15, 2.4);
+
+  let peak = 0;
+  for (let i = 0; i < len; i++) {
+    const a = Math.abs(data[i]);
+    if (a > peak) peak = a;
   }
-  cachedWatchNoiseBuffer = buffer;
+  if (peak > 0) {
+    const norm = 1 / peak;
+    for (let i = 0; i < len; i++) data[i] *= norm;
+  }
   return buffer;
+}
+
+function getWatchBeatBuffer(ctx, isTock) {
+  if (!cachedWatchBuffers || cachedWatchBuffers.sampleRate !== ctx.sampleRate) {
+    cachedWatchBuffers = {
+      sampleRate: ctx.sampleRate,
+      tick: [buildWatchBeatBuffer(ctx, false, 0), buildWatchBeatBuffer(ctx, false, 1)],
+      tock: [buildWatchBeatBuffer(ctx, true, 0), buildWatchBeatBuffer(ctx, true, 1)]
+    };
+  }
+  const pool = isTock ? cachedWatchBuffers.tock : cachedWatchBuffers.tick;
+  watchVariationIndex = (watchVariationIndex + 1) % pool.length;
+  return pool[watchVariationIndex];
 }
 
 function isAudioMutedByUser() {
@@ -114,7 +179,7 @@ function isAudioMutedByUser() {
   return bg ? bg.volume === 0 : false;
 }
 
-// Tic-tac orgánico de reloj mecánico / vintage (escape de áncora + resonancia de caja)
+// Tic-tac mecánico realista y delicado de reloj antiguo
 function playClockTick(isTock = false) {
   if (!audioUnlockedByGesture || document.hidden || isAudioMutedByUser()) return;
   if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
@@ -123,62 +188,17 @@ function playClockTick(isTock = false) {
   if (!ctx || ctx.state !== 'running') return;
 
   const now = ctx.currentTime;
-  const noiseBuffer = getWatchNoiseBuffer(ctx);
+  const src = ctx.createBufferSource();
+  src.buffer = getWatchBeatBuffer(ctx, isTock);
 
-  // 1. Impulso metálico agudo del escape (tic más brillante que tac)
-  const snapSrc = ctx.createBufferSource();
-  snapSrc.buffer = noiseBuffer;
+  const bg = document.getElementById('weddingAudio');
+  const musicPlaying = bg && !bg.paused && bg.volume > 0;
+  const gain = ctx.createGain();
+  gain.gain.setValueAtTime(musicPlaying ? 0.13 : 0.17, now);
 
-  const snapFilter = ctx.createBiquadFilter();
-  snapFilter.type = 'bandpass';
-  snapFilter.frequency.setValueAtTime(isTock ? 2350 : 3250, now);
-  snapFilter.Q.setValueAtTime(3.2, now);
-
-  const snapGain = ctx.createGain();
-  snapGain.gain.setValueAtTime(0.001, now);
-  snapGain.gain.linearRampToValueAtTime(isTock ? 0.22 : 0.26, now + 0.0015);
-  snapGain.gain.exponentialRampToValueAtTime(0.0001, now + 0.024);
-
-  snapSrc.connect(snapFilter);
-  snapFilter.connect(snapGain);
-  snapGain.connect(ctx.destination);
-
-  // 2. Cuerpo cálido resonante de latón/madera del reloj antiguo
-  const bodySrc = ctx.createBufferSource();
-  bodySrc.buffer = noiseBuffer;
-
-  const bodyFilter = ctx.createBiquadFilter();
-  bodyFilter.type = 'bandpass';
-  bodyFilter.frequency.setValueAtTime(isTock ? 820 : 1080, now);
-  bodyFilter.Q.setValueAtTime(4.5, now);
-
-  const bodyGain = ctx.createGain();
-  bodyGain.gain.setValueAtTime(0.001, now);
-  bodyGain.gain.linearRampToValueAtTime(isTock ? 0.14 : 0.11, now + 0.002);
-  bodyGain.gain.exponentialRampToValueAtTime(0.0001, now + 0.032);
-
-  bodySrc.connect(bodyFilter);
-  bodyFilter.connect(bodyGain);
-  bodyGain.connect(ctx.destination);
-
-  // 3. Golpe grave amortiguado mínimo de caja mecánica
-  const thumpOsc = ctx.createOscillator();
-  const thumpGain = ctx.createGain();
-  thumpOsc.type = 'triangle';
-  thumpOsc.frequency.setValueAtTime(isTock ? 240 : 310, now);
-  thumpOsc.frequency.exponentialRampToValueAtTime(95, now + 0.018);
-
-  thumpGain.gain.setValueAtTime(0.001, now);
-  thumpGain.gain.linearRampToValueAtTime(isTock ? 0.075 : 0.06, now + 0.0015);
-  thumpGain.gain.exponentialRampToValueAtTime(0.0001, now + 0.022);
-
-  thumpOsc.connect(thumpGain);
-  thumpGain.connect(ctx.destination);
-
-  snapSrc.start(now);
-  bodySrc.start(now);
-  thumpOsc.start(now);
-  thumpOsc.stop(now + 0.028);
+  src.connect(gain);
+  gain.connect(ctx.destination);
+  src.start(now);
 }
 
 function playBellNote(ctx, freq, startOffset, duration, peakGain = 0.055) {
