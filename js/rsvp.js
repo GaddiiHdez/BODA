@@ -11,6 +11,22 @@ const WHATSAPP_PHONE_NUMBER = "5213112556817";
 // Clave de localStorage para recordar el último pase confirmado en este dispositivo
 const SAVED_TICKET_STORAGE_KEY = "rsvp_last_ticket";
 
+// Guardar en Google Sheets en segundo plano (si se reactiva el formulario)
+async function saveToGoogleSheets(record) {
+  if (!GOOGLE_SHEETS_SCRIPT_URL) return;
+  try {
+    await fetch(GOOGLE_SHEETS_SCRIPT_URL, {
+      method: 'POST',
+      mode: 'no-cors',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(record)
+    });
+    console.log('Registro sincronizado con Google Sheets');
+  } catch (err) {
+    console.warn('Nota sobre Google Sheets (no bloquea el pase):', err);
+  }
+}
+
 // Normalizar texto (minúsculas, sin acentos ni espacios extra)
 function normalizeRsvpText(str) {
   if (!str) return "";
