@@ -28,6 +28,7 @@
   <link rel="stylesheet" href="css/sections.css?v=salonboda">
   <link rel="stylesheet" href="css/ticket.css">
   <link rel="stylesheet" href="css/qr-print.css?v=qr2">
+  <link rel="stylesheet" href="css/celebration.css?v=gala2">
   <link rel="stylesheet" href="css/responsive.css">
 </head>
 <body>
@@ -81,6 +82,8 @@
         <span class="eyebrow-text">NUESTRA BODA</span>
         <span class="eyebrow-line"></span>
       </div>
+
+      <div id="heroLiveBadge" class="hero-live-badge" aria-live="polite" hidden></div>
 
       <h1 class="hero-names reveal zoom-in">
         <span class="name-part">Alexis</span>
@@ -147,6 +150,9 @@
           </div>
         </div>
       </div>
+
+      <!-- Tarjeta de gala que reemplaza al contador al llegar el gran día -->
+      <div id="galaDayCard" class="gala-day-card" aria-live="polite" hidden></div>
 
       <!-- Botón de agendar en calendario -->
       <div class="calendar-action reveal fade-up">
@@ -527,6 +533,38 @@
     </div>
   </section>
 
+  <!-- ================= GALERÍA EN VIVO DE RECUERDOS (DÍA SIGUIENTE · GOOGLE DRIVE) ================= -->
+  <section class="section live-gallery-section" id="liveGallerySection" hidden>
+    <div class="section-container">
+      <div class="section-head reveal fade-up">
+        <p class="section-eyebrow">RECUERDOS EN VIVO</p>
+        <h2 class="section-script-title">Galería de Nuestra Boda</h2>
+        <p class="section-tagline">FOTOS COMPARTIDAS POR NUESTROS INVITADOS</p>
+        <div class="gold-divider">
+          <span class="line"></span>
+          <span class="ornament">✦ 📸 ✦</span>
+          <span class="line"></span>
+        </div>
+      </div>
+
+      <div class="live-gallery-toolbar">
+        <button type="button" class="btn btn-outline-gold btn-small" id="refreshLiveGalleryBtn">↻ Actualizar galería</button>
+        <a href="https://drive.google.com/drive/folders/1xBIh-pr3RJmSO4rLG5DixFhVGACwjHxT" target="_blank" rel="noopener" class="btn btn-olive-gold btn-small">📸 Subir o abrir en Drive</a>
+        <button type="button" class="btn btn-secondary-soft btn-small" id="demoGalleryToggleBtn" hidden>👁️ Simular galería con fotos</button>
+      </div>
+
+      <div class="live-gallery-livebar">
+        <span class="live-status-chip"><span class="live-status-dot" aria-hidden="true"></span>EN VIVO · AUTO-ACTUALIZACIÓN</span>
+        <span class="live-photo-count" id="livePhotoCount">Conectado al álbum de recuerdos</span>
+        <span class="live-photo-count" id="liveLastSync"></span>
+      </div>
+
+      <div class="live-gallery-frame" id="liveGalleryBody">
+        <p class="live-gallery-status">✨ Cargando recuerdos compartidos...</p>
+      </div>
+    </div>
+  </section>
+
   <!-- ================= RSVP INTERACTIVO INTELIGENTE ================= -->
   <section class="section rsvp-interactive-section" id="rsvp">
     <div class="section-container">
@@ -538,56 +576,54 @@
 
         <div class="rsvp-content">
           <p class="section-eyebrow">CONFIRMACIÓN DE ASISTENCIA</p>
-          <h2 class="section-script-title">¿Nos Acompañas?</h2>
-          <p class="rsvp-instructions">
-            Para nosotros es fundamental contar con tu presencia. Por favor confírmanos antes del <strong>1 de Diciembre de 2026</strong>.
-          </p>
+          <h2 class="section-script-title">Gracias por Acompañarnos</h2>
 
-          <form id="rsvpForm" class="rsvp-form" onsubmit="return false;">
-            
-            <div class="form-group">
-              <label for="guestName">Nombre Completo del Invitado o Familia:</label>
-              <input type="text" id="guestName" class="form-input" placeholder="Ej. Familia Hernández / Carlos Gómez" required>
+          <div class="rsvp-closed-box">
+            <span class="rsvp-closed-badge">✦ CONFIRMACIONES CERRADAS ✦</span>
+            <h3 class="rsvp-closed-title">El registro de asistencia ha finalizado</h3>
+            <p class="rsvp-closed-text">
+              Agradecemos de corazón a cada persona que confirmó su lugar y nos envió sus buenos deseos. ¡Nos emociona muchísimo celebrar este gran día juntos!
+            </p>
+            <div class="rsvp-closed-actions">
+              <a href="#photos" class="btn btn-gold btn-small">📸 Compartir tus fotos</a>
+              <a href="https://wa.me/5213112556817?text=Hola%20Alexis%20y%20Estefan%C3%ADa%2C%20tengo%20una%20consulta%20de%20%C3%BAltimo%20momento%20sobre%20la%20boda." target="_blank" rel="noopener" class="btn btn-outline-gold btn-small">Escribir por WhatsApp</a>
             </div>
+          </div>
 
-            <div class="form-group">
-              <label>¿Podrás asistir?:</label>
-              <div class="radio-pills">
-                <label class="radio-pill active" id="pillSi">
-                  <input type="radio" name="attendance" value="si" checked>
-                  <span>¡Sí, con mucho gusto asistiré! 🎉</span>
-                </label>
-                <label class="radio-pill" id="pillNo">
-                  <input type="radio" name="attendance" value="no">
-                  <span>No podré asistir, pero les deseo lo mejor ❤️</span>
-                </label>
-              </div>
+          <!-- Acceso rápido si el invitado ya confirmó en este navegador -->
+          <div class="saved-ticket-banner" id="savedTicketBanner" hidden>
+            <div class="saved-ticket-info">
+              <span class="saved-ticket-eyebrow">TU PASE GUARDADO</span>
+              <p class="saved-ticket-summary">
+                <strong id="savedTicketName"></strong>
+                <span class="saved-ticket-dot">·</span>
+                <span id="savedTicketMeta"></span>
+              </p>
             </div>
-
-            <div class="form-group" id="guestCountGroup">
-              <label for="guestCount">Número de Pases a Confirmar:</label>
-              <select id="guestCount" class="form-input form-select">
-                <option value="1">1 Persona</option>
-                <option value="2" selected>2 Personas</option>
-                <option value="3">3 Personas</option>
-                <option value="4">4 Personas</option>
-                <option value="5+">5 o más Personas</option>
-              </select>
-            </div>
-
-            <div class="form-group">
-              <label for="guestMessage">Mensaje con buenos deseos para los novios (opcional):</label>
-              <textarea id="guestMessage" class="form-input form-textarea" rows="3" placeholder="¡Muchísimas felicidades en esta nueva etapa!..."></textarea>
-            </div>
-
-            <button type="button" id="sendRsvpWhatsApp" class="btn btn-whatsapp-giant">
-              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                <rect x="2" y="7" width="20" height="14" rx="2" ry="2"></rect>
-                <path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"></path>
-              </svg>
-              <span>Confirmar Asistencia &amp; Generar Pase</span>
+            <button type="button" id="reopenSavedTicketBtn" class="btn-saved-ticket">
+              Ver mi pase
             </button>
-          </form>
+          </div>
+
+          <!-- Recuperación de pase desde Google Sheets (cualquier dispositivo) -->
+          <div class="recover-ticket-box">
+            <button type="button" id="recoverTicketToggle" class="recover-ticket-toggle" aria-expanded="false" aria-controls="recoverTicketPanel">
+              <span>¿Ya confirmaste tu asistencia? Recupera tu pase aquí</span>
+              <span class="recover-toggle-icon" aria-hidden="true">▾</span>
+            </button>
+            <div class="recover-ticket-panel" id="recoverTicketPanel" hidden>
+              <p class="recover-ticket-hint">
+                Ingresa tu <strong>nombre completo</strong> tal como te registraste o tu <strong>código de boleto</strong> (ej. <code>AE-26DEC-XXXX</code>).
+              </p>
+              <div class="recover-ticket-controls">
+                <input type="text" id="recoverQuery" class="form-input recover-input" placeholder="Ej. Familia Guillén Feria o AE-26DEC-UNXZ" autocomplete="off">
+                <button type="button" id="recoverTicketBtn" class="btn-recover-ticket">
+                  Buscar pase
+                </button>
+              </div>
+              <p class="recover-ticket-status" id="recoverTicketStatus" role="status" aria-live="polite"></p>
+            </div>
+          </div>
 
           <!-- Descarga de la tarjeta en PDF oficial de Canva -->
           <div class="pdf-download-footer">
@@ -822,23 +858,39 @@
     </div>
   </div>
 
-  <a href="#rsvp" id="rsvpFloatingBtn" class="rsvp-floating-btn" aria-label="Ir a confirmar asistencia" title="Confirmar asistencia">
-    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-      <rect x="3" y="5" width="18" height="14" rx="3"></rect>
-      <path d="m3 7 9 6 9-6"></path>
+  <!-- Visor Lightbox para la galería en vivo -->
+  <div id="photoLightbox" class="photo-lightbox" role="dialog" aria-modal="true" aria-label="Vista ampliada de fotografía" hidden>
+    <button type="button" id="lightboxClose" class="lightbox-close" aria-label="Cerrar">&times;</button>
+    <button type="button" id="lightboxPrev" class="lightbox-nav lightbox-prev" aria-label="Foto anterior">&#8249;</button>
+    <div class="lightbox-stage">
+      <img id="lightboxImg" class="lightbox-img" src="" alt="Recuerdo de la boda">
+      <div class="lightbox-meta">
+        <span id="lightboxCounter">1 / 1</span>
+        <a id="lightboxOpenLink" href="#" target="_blank" rel="noopener">Abrir original en Drive</a>
+      </div>
+    </div>
+    <button type="button" id="lightboxNext" class="lightbox-nav lightbox-next" aria-label="Siguiente foto">&#8250;</button>
+  </div>
+
+  <a href="#photos" id="rsvpFloatingBtn" class="rsvp-floating-btn" aria-label="Ir a compartir fotos" title="Compartir fotos">
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"></path>
+      <circle cx="12" cy="13" r="4"></circle>
     </svg>
-    <span>Confirmar</span>
+    <span>Fotos</span>
   </a>
 
   <!-- Módulos de Lógica Interactiva -->
   <script src="js/carousel.js"></script>
-  <script src="js/countdown.js"></script>
+  <script src="js/live-gallery.js?v=gala2"></script>
+  <script src="js/celebration.js?v=gala2"></script>
+  <script src="js/countdown.js?v=gala2"></script>
   <script src="js/audio.js"></script>
-  <script src="js/ui.js?v=qr2"></script>
+  <script src="js/ui.js?v=gala2"></script>
   <script src="js/qr-cards-pdf.js?v=qr3"></script>
   <script src="js/calendar.js"></script>
   <script src="js/ticket.js"></script>
   <script src="js/rsvp.js"></script>
-  <script src="script.js?v=qr2"></script>
+  <script src="script.js?v=gala1"></script>
 </body>
 </html>

@@ -28,6 +28,81 @@ Para activar la regla en tu Web App:
 3. Sustituye el código por este:
 
 ```javascript
+function normalizeText(str) {
+  if (!str) return "";
+  return str.toString()
+    .toLowerCase()
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .replace(/\s+/g, " ")
+    .trim();
+}
+
+function doGet(e) {
+  try {
+    var action = (e && e.parameter && e.parameter.action) ? e.parameter.action : "";
+    if (action !== "lookup") {
+      return ContentService.createTextOutput(JSON.stringify({
+        "status": "ok",
+        "message": "API RSVP Boda Alexis & Estefanía activa"
+      })).setMimeType(ContentService.MimeType.JSON);
+    }
+
+    var rawQuery = (e && e.parameter && e.parameter.query) ? e.parameter.query.toString().trim() : "";
+    if (!rawQuery) {
+      return ContentService.createTextOutput(JSON.stringify({
+        "status": "not_found",
+        "message": "Consulta vacía"
+      })).setMimeType(ContentService.MimeType.JSON);
+    }
+
+    var ss = SpreadsheetApp.getActiveSpreadsheet();
+    var sheet = ss.getSheetByName("Confirmaciones") || ss.getSheets()[0];
+    var values = sheet.getDataRange().getValues();
+    var cleanQuery = normalizeText(rawQuery);
+
+    for (var i = 1; i < values.length; i++) {
+      var rowName = values[i][1] || "";
+      var rowAttendance = values[i][2] || "";
+      var rowPasses = values[i][3];
+      var rowMessage = values[i][4] || "";
+      var rowCode = values[i][5] || "";
+
+      var matchName = normalizeText(rowName) === cleanQuery;
+      var matchCode = rowCode && rowCode.toString().toUpperCase() !== "N/A" && normalizeText(rowCode) === cleanQuery;
+
+      if (matchName || matchCode) {
+        var safePasses = (rowPasses === "" || rowPasses === null || rowPasses === undefined)
+          ? "1"
+          : String(rowPasses);
+        if (safePasses.toUpperCase().indexOf("#NUM") !== -1) {
+          safePasses = "5+";
+        }
+        return ContentService.createTextOutput(JSON.stringify({
+          "status": "found",
+          "record": {
+            "guestName": rowName.toString().trim(),
+            "attendance": rowAttendance.toString().trim(),
+            "guestCount": safePasses,
+            "guestMessage": rowMessage.toString().trim(),
+            "ticketCode": rowCode.toString().trim()
+          }
+        })).setMimeType(ContentService.MimeType.JSON);
+      }
+    }
+
+    return ContentService.createTextOutput(JSON.stringify({
+      "status": "not_found",
+      "message": "No se encontró un registro con ese nombre o código"
+    })).setMimeType(ContentService.MimeType.JSON);
+  } catch (err) {
+    return ContentService.createTextOutput(JSON.stringify({
+      "status": "error",
+      "message": err.toString()
+    })).setMimeType(ContentService.MimeType.JSON);
+  }
+}
+
 function doPost(e) {
   try {
     var ss = SpreadsheetApp.getActiveSpreadsheet();
@@ -36,30 +111,20 @@ function doPost(e) {
     
     var rawName = (data.guestName || "Invitado").trim();
     var isYes = data.attendance === "Confirmado" || data.attendance === "si";
-    var passCount = isYes ? Number(data.guestCount || 1) : 0;
+    var rawCount = data.guestCount !== undefined && data.guestCount !== null ? String(data.guestCount).trim() : "1";
+    var passCount = isYes ? (isNaN(Number(rawCount)) ? rawCount : Number(rawCount)) : 0;
     var nowStr = data.timestamp || new Date().toLocaleString("es-MX");
     var message = data.guestMessage || "";
     var ticketCode = isYes ? (data.ticketCode || "N/A") : "N/A";
 
-    // Función para normalizar texto (minúsculas, sin acentos ni espacios extra)
-    function normalize(str) {
-      if (!str) return "";
-      return str.toString()
-        .toLowerCase()
-        .normalize("NFD")
-        .replace(/[\u0300-\u036f]/g, "")
-        .replace(/\s+/g, " ")
-        .trim();
-    }
-
-    var cleanTarget = normalize(rawName);
+    var cleanTarget = normalizeText(rawName);
     var values = sheet.getDataRange().getValues();
     var existingRow = -1;
 
     // Buscar si ya existe en la Columna B (Nombre del Invitado)
     for (var i = 1; i < values.length; i++) {
       var rowName = values[i][1];
-      if (rowName && normalize(rowName) === cleanTarget) {
+      if (rowName && normalizeText(rowName) === cleanTarget) {
         existingRow = i + 1; // 1-indexed para getRange
         break;
       }

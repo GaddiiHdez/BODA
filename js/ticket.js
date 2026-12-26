@@ -117,6 +117,44 @@ async function downloadTicketPdf(guestName) {
   }
 }
 
+// Abrir y poblar el modal del boleto con los datos del invitado
+function openTicketModal({ guestName, guestCount, ticketCode, whatsappUrl }) {
+  const ticketGuestName = document.getElementById('ticketGuestName');
+  const ticketPassesQty = document.getElementById('ticketPassesQty');
+  const ticketCodeDisplay = document.getElementById('ticketCodeDisplay');
+  const ticketBarcodeDisplay = document.getElementById('ticketBarcodeDisplay');
+  const ticketWhatsAppBtn = document.getElementById('ticketWhatsAppBtn');
+  const downloadTicketPdfBtn = document.getElementById('downloadTicketPdfBtn');
+  const ticketModal = document.getElementById('ticketModal');
+
+  const safeName = (guestName || 'Invitado').trim();
+  const safeCount = (guestCount !== undefined && guestCount !== null && String(guestCount).trim() !== '')
+    ? String(guestCount).trim()
+    : '1';
+  const safeCode = (ticketCode || 'AE-26DEC-0000').trim();
+
+  if (ticketGuestName) ticketGuestName.textContent = safeName;
+  if (ticketPassesQty) ticketPassesQty.textContent = safeCount;
+  if (ticketCodeDisplay) ticketCodeDisplay.textContent = safeCode;
+  if (ticketBarcodeDisplay) {
+    ticketBarcodeDisplay.textContent = `*${safeCode.replace(/-/g, '')}*`;
+  }
+
+  renderTicketQr(safeName, safeCount, safeCode);
+
+  if (ticketWhatsAppBtn) {
+    ticketWhatsAppBtn.onclick = () => window.open(whatsappUrl, '_blank');
+  }
+
+  if (downloadTicketPdfBtn) {
+    downloadTicketPdfBtn.onclick = () => downloadTicketPdf(safeName);
+  }
+
+  if (ticketModal) {
+    ticketModal.classList.add('open');
+  }
+}
+
 // Inicializar eventos de apertura y cierre del modal
 function initTicketModal() {
   const ticketModal = document.getElementById('ticketModal');

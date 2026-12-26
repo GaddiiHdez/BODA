@@ -1248,6 +1248,201 @@
   box-shadow: 0 12px 30px rgba(37, 211, 102, 0.45);
 }
 
+/* --- Pase Guardado y Recuperación de Pase (RSVP) --- */
+.saved-ticket-banner {
+  margin-top: 22px;
+  padding: 14px 16px;
+  border-radius: 12px;
+  background: var(--sage-soft);
+  border: 1px solid rgba(78, 94, 75, 0.25);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  text-align: left;
+}
+
+.saved-ticket-banner[hidden] {
+  display: none;
+}
+
+.saved-ticket-info {
+  min-width: 0;
+}
+
+.saved-ticket-eyebrow {
+  display: block;
+  font-size: 0.65rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  color: var(--olive-primary);
+  margin-bottom: 2px;
+}
+
+.saved-ticket-summary {
+  font-size: 0.86rem;
+  color: var(--olive-dark);
+  margin: 0;
+  line-height: 1.35;
+  word-break: break-word;
+}
+
+.saved-ticket-dot {
+  margin: 0 5px;
+  color: var(--gold-primary);
+}
+
+.btn-saved-ticket {
+  flex-shrink: 0;
+  padding: 9px 16px;
+  border-radius: 999px;
+  background: var(--olive-dark);
+  color: #ffffff;
+  font-family: var(--font-sans);
+  font-size: 0.78rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  transition: background 0.2s ease, transform 0.2s ease;
+}
+
+.btn-saved-ticket:hover {
+  background: var(--olive-primary);
+  transform: translateY(-1px);
+}
+
+.recover-ticket-box {
+  margin-top: 18px;
+  border: 1px dashed var(--gold-border);
+  border-radius: 12px;
+  background: rgba(247, 237, 215, 0.25);
+  overflow: hidden;
+}
+
+.recover-ticket-toggle {
+  width: 100%;
+  padding: 13px 16px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  font-family: var(--font-sans);
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: var(--olive-dark);
+  transition: background 0.2s ease;
+}
+
+.recover-ticket-toggle:hover {
+  background: rgba(247, 237, 215, 0.5);
+}
+
+.recover-toggle-icon {
+  font-size: 0.9rem;
+  color: var(--gold-primary);
+  transition: transform 0.25s ease;
+}
+
+.recover-ticket-toggle.is-open .recover-toggle-icon {
+  transform: rotate(180deg);
+}
+
+.recover-ticket-panel {
+  padding: 0 16px 16px 16px;
+  text-align: left;
+  border-top: 1px solid rgba(196, 158, 85, 0.2);
+}
+
+.recover-ticket-panel[hidden] {
+  display: none;
+}
+
+.recover-ticket-hint {
+  font-size: 0.8rem;
+  color: var(--text-muted);
+  margin: 12px 0 10px 0;
+  line-height: 1.45;
+}
+
+.recover-ticket-hint code {
+  font-family: Consolas, 'Courier New', monospace;
+  font-size: 0.78rem;
+  background: #ffffff;
+  border: 1px solid var(--border-subtle);
+  border-radius: 4px;
+  padding: 1px 4px;
+  color: var(--olive-dark);
+}
+
+.recover-ticket-controls {
+  display: flex;
+  gap: 8px;
+  align-items: stretch;
+}
+
+.recover-input {
+  flex: 1;
+  min-width: 0;
+}
+
+.btn-recover-ticket {
+  flex-shrink: 0;
+  padding: 0 18px;
+  border-radius: 10px;
+  background: var(--gold-primary);
+  color: #ffffff;
+  font-family: var(--font-sans);
+  font-size: 0.82rem;
+  font-weight: 600;
+  letter-spacing: 0.03em;
+  transition: background 0.2s ease, transform 0.2s ease;
+}
+
+.btn-recover-ticket:hover:not(:disabled) {
+  background: var(--gold-hover);
+  transform: translateY(-1px);
+}
+
+.btn-recover-ticket:disabled {
+  opacity: 0.65;
+  cursor: wait;
+}
+
+.recover-ticket-status {
+  margin: 8px 0 0 0;
+  font-size: 0.79rem;
+  min-height: 1.1em;
+  color: var(--text-muted);
+}
+
+.recover-ticket-status.is-error {
+  color: #9e2f2f;
+}
+
+.recover-ticket-status.is-success {
+  color: #2f6b2c;
+  font-weight: 600;
+}
+
+.recover-ticket-status.is-info {
+  color: var(--olive-dark);
+}
+
+@media (max-width: 560px) {
+  .saved-ticket-banner {
+    flex-direction: column;
+    align-items: stretch;
+    text-align: center;
+  }
+
+  .recover-ticket-controls {
+    flex-direction: column;
+  }
+
+  .btn-recover-ticket {
+    padding: 11px 18px;
+  }
+}
+
 .pdf-download-footer {
   margin-top: 35px;
   padding-top: 25px;

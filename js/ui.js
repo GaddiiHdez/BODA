@@ -152,19 +152,32 @@ function initDrivePhotos() {
   }
 }
 
-// Fixed RSVP shortcut, hidden only while the confirmation section is on screen.
+// Fixed shortcut button: hides while #photos (or #rsvp) is visible unless celebration overrides it.
 function initFloatingRsvp() {
   const button = document.getElementById('rsvpFloatingBtn');
-  const section = document.getElementById('rsvp');
+  const targetId = button && button.getAttribute('href') === '#photos' ? 'photos' : 'rsvp';
+  const section = document.getElementById(targetId);
   if (!button || !section) return;
 
+  function isCelebrationActive() {
+    return document.body.classList.contains('stage-celebration');
+  }
+
   function updateVisibility() {
+    if (isCelebrationActive()) {
+      button.hidden = false;
+      return;
+    }
     const rect = section.getBoundingClientRect();
     button.hidden = rect.top < window.innerHeight && rect.bottom > 0;
   }
   updateVisibility();
   if ('IntersectionObserver' in window) {
     const observer = new IntersectionObserver(([entry]) => {
+      if (isCelebrationActive()) {
+        button.hidden = false;
+        return;
+      }
       button.hidden = entry.isIntersecting;
     }, { threshold: 0 });
     observer.observe(section);
