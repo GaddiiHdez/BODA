@@ -78,7 +78,7 @@ function initCopyLiverpool() {
 
 // Configuración y descarga del QR de Fotos de Invitados (Google Drive)
 function initDrivePhotos() {
-  const GOOGLE_DRIVE_FOLDER_URL = "https://drive.google.com/drive/folders/1BodaAlexisEstefaniaDriveFolder?usp=sharing";
+  const GOOGLE_DRIVE_FOLDER_URL = "https://drive.google.com/drive/folders/1xBIh-pr3RJmSO4rLG5DixFhVGACwjHxT";
   window.WEDDING_DRIVE_FOLDER_URL = GOOGLE_DRIVE_FOLDER_URL;
 
   const driveUploadBtn = document.getElementById('driveUploadBtn');
@@ -90,15 +90,50 @@ function initDrivePhotos() {
   }
 
   if (driveQrImage) {
-    const encodedDriveUrl = encodeURIComponent(GOOGLE_DRIVE_FOLDER_URL);
-    driveQrImage.src = `https://api.qrserver.com/v1/create-qr-code/?size=300x300&margin=10&color=2d382b&bgcolor=ffffff&data=${encodedDriveUrl}`;
+    let localQrGenerated = false;
+    if (typeof QRCode !== 'undefined') {
+      try {
+        const tempQr = document.createElement('div');
+        tempQr.style.cssText = 'position:fixed;left:-9999px;top:0;width:480px;height:480px;visibility:hidden;';
+        document.body.appendChild(tempQr);
+        new QRCode(tempQr, {
+          text: GOOGLE_DRIVE_FOLDER_URL,
+          width: 480,
+          height: 480,
+          colorDark: '#2d382b',
+          colorLight: '#ffffff',
+          correctLevel: QRCode.CorrectLevel.M
+        });
+        const qrCanvas = tempQr.querySelector('canvas');
+        if (qrCanvas) {
+          driveQrImage.src = qrCanvas.toDataURL('image/png');
+          localQrGenerated = true;
+        }
+        document.body.removeChild(tempQr);
+      } catch (err) {
+        console.warn('No se pudo generar el QR local, usando respaldo remoto:', err);
+      }
+    }
+    if (!localQrGenerated) {
+      const encodedDriveUrl = encodeURIComponent(GOOGLE_DRIVE_FOLDER_URL);
+      driveQrImage.src = `https://api.qrserver.com/v1/create-qr-code/?size=300x300&margin=10&color=2d382b&bgcolor=ffffff&data=${encodedDriveUrl}`;
+    }
   }
 
   if (downloadQrBtn) {
     downloadQrBtn.addEventListener('click', async () => {
-      const qrUrl = driveQrImage
-        ? driveQrImage.src
-        : `https://api.qrserver.com/v1/create-qr-code/?size=600x600&margin=15&color=2d382b&bgcolor=ffffff&data=${encodeURIComponent(GOOGLE_DRIVE_FOLDER_URL)}`;
+      const qrSrc = driveQrImage ? driveQrImage.src : '';
+      if (qrSrc.startsWith('data:image/')) {
+        const a = document.createElement('a');
+        a.href = qrSrc;
+        a.download = "QR_Subir_Fotos_Boda_Alexis_y_Estefania.png";
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        return;
+      }
+      const qrUrl = qrSrc
+        || `https://api.qrserver.com/v1/create-qr-code/?size=600x600&margin=15&color=2d382b&bgcolor=ffffff&data=${encodeURIComponent(GOOGLE_DRIVE_FOLDER_URL)}`;
       try {
         const response = await fetch(qrUrl);
         const blob = await response.blob();

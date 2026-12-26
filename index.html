@@ -14,7 +14,7 @@
   <!-- Tipografías de Alta Gama -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Alex+Brush&family=Cinzel:wght@400;500;600;700&family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;1,400&family=Montserrat:wght@300;400;500;600&family=Libre+Barcode+39&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Alex+Brush&family=Allura&family=Cinzel:wght@400;500;600;700&family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;1,400&family=Montserrat:wght@300;400;500;600&family=Libre+Barcode+39&display=swap" rel="stylesheet">
   
   <!-- Librería para generación de PDF de alta resolución -->
   <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
@@ -27,7 +27,7 @@
   <link rel="stylesheet" href="css/components.css">
   <link rel="stylesheet" href="css/sections.css?v=salonboda">
   <link rel="stylesheet" href="css/ticket.css">
-  <link rel="stylesheet" href="css/qr-print.css">
+  <link rel="stylesheet" href="css/qr-print.css?v=qr2">
   <link rel="stylesheet" href="css/responsive.css">
 </head>
 <body>
@@ -473,7 +473,7 @@
           </div>
 
           <div class="upload-cta-wrap">
-            <a href="https://drive.google.com/drive/folders/1BodaAlexisEstefaniaDriveFolder?usp=sharing" target="_blank" class="btn btn-gold btn-drive" id="driveUploadBtn">
+            <a href="https://drive.google.com/drive/folders/1xBIh-pr3RJmSO4rLG5DixFhVGACwjHxT" target="_blank" class="btn btn-gold btn-drive" id="driveUploadBtn">
               <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                 <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
                 <polyline points="17 8 12 3 7 8"></polyline>
@@ -496,7 +496,7 @@
 
             <!-- Código QR generado dinámicamente -->
             <div class="qr-image-wrapper">
-              <img id="driveQrImage" src="https://api.qrserver.com/v1/create-qr-code/?size=300x300&margin=10&color=2d382b&bgcolor=ffffff&data=https%3A%2F%2Fdrive.google.com%2Fdrive%2Ffolders%2F1BodaAlexisEstefaniaDriveFolder%3Fusp%3Dsharing" alt="Código QR para subir fotos de la boda" class="qr-code-img">
+              <img id="driveQrImage" src="https://api.qrserver.com/v1/create-qr-code/?size=300x300&margin=10&color=2d382b&bgcolor=ffffff&data=https%3A%2F%2Fdrive.google.com%2Fdrive%2Ffolders%2F1xBIh-pr3RJmSO4rLG5DixFhVGACwjHxT" alt="Código QR para subir fotos de la boda" class="qr-code-img">
             </div>
 
             <p class="qr-scan-text">
@@ -834,11 +834,11 @@
   <script src="js/carousel.js"></script>
   <script src="js/countdown.js"></script>
   <script src="js/audio.js"></script>
-  <script src="js/ui.js"></script>
-  <script src="js/qr-cards-pdf.js"></script>
+  <script src="js/ui.js?v=qr2"></script>
+  <script src="js/qr-cards-pdf.js?v=qr2"></script>
   <script src="js/calendar.js"></script>
   <script src="js/ticket.js"></script>
   <script src="js/rsvp.js"></script>
-  <script src="script.js"></script>
+  <script src="script.js?v=qr2"></script>
 </body>
 </html>

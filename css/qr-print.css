@@ -1,6 +1,6 @@
 /* ========================================================
    TARJETAS IMPRIMIBLES QR (HOJA TAMAÑO CARTA · 4 × VERTICAL)
-   Estética unificada: Verde Olivo, Arena Crema y Oro
+   Estética Nupcial Editorial: Acuarela Botánica, Oro y Verde Olivo
 ======================================================== */
 
 /* --- 1. BOTONES EN LA SECCIÓN DEL QR --- */
@@ -16,6 +16,10 @@
 .qr-actions-stack .btn {
   width: 100%;
   justify-content: center;
+}
+
+.qr-actions-stack .btn svg {
+  flex-shrink: 0;
 }
 
 .btn-olive-gold {
@@ -45,10 +49,6 @@
   letter-spacing: 0.3px;
   line-height: 1.25;
   white-space: nowrap;
-}
-
-.qr-actions-stack .btn svg {
-  flex-shrink: 0;
 }
 
 .qr-print-meta {
@@ -137,40 +137,21 @@
   box-sizing: border-box;
 }
 
-.crop-tl {
-  top: -6px;
-  left: -6px;
-  border-top: 0.8px solid #b5a992;
-  border-left: 0.8px solid #b5a992;
-}
+.crop-tl { top: -6px; left: -6px; border-top: 0.8px solid #b5a992; border-left: 0.8px solid #b5a992; }
+.crop-tr { top: -6px; right: -6px; border-top: 0.8px solid #b5a992; border-right: 0.8px solid #b5a992; }
+.crop-bl { bottom: -6px; left: -6px; border-bottom: 0.8px solid #b5a992; border-left: 0.8px solid #b5a992; }
+.crop-br { bottom: -6px; right: -6px; border-bottom: 0.8px solid #b5a992; border-right: 0.8px solid #b5a992; }
 
-.crop-tr {
-  top: -6px;
-  right: -6px;
-  border-top: 0.8px solid #b5a992;
-  border-right: 0.8px solid #b5a992;
-}
-
-.crop-bl {
-  bottom: -6px;
-  left: -6px;
-  border-bottom: 0.8px solid #b5a992;
-  border-left: 0.8px solid #b5a992;
-}
-
-.crop-br {
-  bottom: -6px;
-  right: -6px;
-  border-bottom: 0.8px solid #b5a992;
-  border-right: 0.8px solid #b5a992;
-}
-
-/* --- 3. DISEÑO INDIVIDUAL DE CADA TARJETA DE MESA (9.5 × 12.5 CM) --- */
+/* --- 3. TARJETA NUPCIAL DE ALTO IMPACTO (9.5 × 12.5 CM) --- */
 .qr-print-card {
   width: 359px;
   height: 472px;
-  background: linear-gradient(155deg, #fdfcf9 0%, #f8f2e6 56%, #efe5d2 100%);
-  border: 1.5px solid #c9a763;
+  background:
+    radial-gradient(circle at 18% 22%, rgba(255, 255, 255, 0.85) 0%, rgba(255, 255, 255, 0) 48%),
+    radial-gradient(circle at 86% 78%, rgba(212, 179, 111, 0.16) 0%, rgba(212, 179, 111, 0) 46%),
+    radial-gradient(circle at 12% 84%, rgba(92, 111, 86, 0.1) 0%, rgba(92, 111, 86, 0) 45%),
+    linear-gradient(160deg, #fffefb 0%, #f8f2e6 55%, #efe5d1 100%);
+  border: 1px solid #c9a763;
   position: relative;
   overflow: hidden;
   display: flex;
@@ -178,90 +159,65 @@
   box-sizing: border-box;
 }
 
-/* Resplandores ambientales suaves (reemplaza backdrop-filter para captura PDF limpia) */
-.qrc-orb {
+/* Marco fino interior dorado (sin competir con la corona floral) */
+.qrc-outer-frame {
   position: absolute;
-  border-radius: 50%;
+  inset: 9px;
+  border: 1px solid rgba(196, 158, 85, 0.72);
   pointer-events: none;
-  z-index: 0;
-}
-
-.qrc-orb-gold {
-  width: 210px;
-  height: 210px;
-  top: 56px;
-  left: -65px;
-  background: radial-gradient(circle, rgba(212, 179, 111, 0.2) 0%, rgba(212, 179, 111, 0) 70%);
-}
-
-.qrc-orb-sage {
-  width: 220px;
-  height: 220px;
-  bottom: -55px;
-  right: -55px;
-  background: radial-gradient(circle, rgba(92, 111, 86, 0.16) 0%, rgba(92, 111, 86, 0) 70%);
-}
-
-/* Franja superior en Verde Olivo con sello de monograma A & E */
-.qrc-header-band {
-  height: 76px;
-  flex: 0 0 76px;
-  background: linear-gradient(135deg, #5c7056 0%, #465742 100%);
-  border-bottom: 1.5px solid #d4b475;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 2px;
-  position: relative;
   z-index: 2;
-  box-shadow: inset 0 -1px 0 rgba(255, 255, 255, 0.18), inset 0 0 0 4px rgba(70, 87, 66, 0.55), inset 0 0 0 5px rgba(243, 223, 178, 0.35);
 }
 
-.qrc-monogram-seal {
-  position: relative;
-  width: 102px;
-  height: 40px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
-
-.qrc-seal-svg {
+.qrc-inner-hairline {
   position: absolute;
-  inset: 0;
+  inset: 13px;
+  border: 0.6px solid rgba(196, 158, 85, 0.34);
+  pointer-events: none;
+  z-index: 2;
+}
+
+/* Corona floral de acuarela real (rosas blancas, olivo y eucalipto) */
+.qrc-floral-top {
+  position: absolute;
+  top: -12px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 274px;
+  height: auto;
+  display: block;
+  pointer-events: none;
+  z-index: 4;
+}
+
+/* Ramas botánicas inferiores en acuarela con destellos dorados */
+.qrc-floral-bottom-left,
+.qrc-floral-bottom-right {
+  position: absolute;
+  bottom: -26px;
+  width: 138px;
+  height: auto;
+  display: block;
+  pointer-events: none;
+  z-index: 3;
+  opacity: 0.95;
+}
+
+.qrc-floral-bottom-left {
+  left: -26px;
+}
+
+.qrc-floral-bottom-right {
+  right: -26px;
+}
+
+/* Contenido editorial centrado */
+.qrc-content {
+  position: relative;
+  z-index: 5;
+  flex: 1;
   width: 100%;
   height: 100%;
-}
-
-.qrc-brand {
-  font-family: var(--font-title);
-  font-size: 11.5px;
-  letter-spacing: 1.6px;
-  color: #f6e6c2;
-  font-weight: 700;
-  line-height: 1.25;
-  position: relative;
-  z-index: 2;
-  transform: translateY(-2px);
-}
-
-.qrc-sub-brand {
-  font-family: var(--font-title);
-  font-size: 7.4px;
-  letter-spacing: 3.4px;
-  color: #f3dfb2;
-  font-weight: 600;
-  line-height: 1.2;
-}
-
-/* Cuerpo central crema arena con marco doble y ornamentos */
-.qrc-body {
-  flex: 1;
-  min-height: 0;
-  position: relative;
-  z-index: 2;
-  padding: 18px 22px 16px;
+  padding: 118px 28px 18px;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -270,100 +226,93 @@
   box-sizing: border-box;
 }
 
-.qrc-inner-frame {
-  position: absolute;
-  inset: 8px;
-  border: 1px solid rgba(201, 167, 99, 0.58);
-  pointer-events: none;
-  z-index: 1;
+/* Monograma protagonista A & E — limpio, grande y sin ornamentos alrededor */
+.qrc-monogram-block {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
 }
 
-.qrc-corner {
-  position: absolute;
-  width: 24px;
-  height: 24px;
-  pointer-events: none;
-  z-index: 2;
-}
-
-.qrc-corner-tl { top: 6px; left: 6px; }
-.qrc-corner-tr { top: 6px; right: 6px; }
-.qrc-corner-bl { bottom: 6px; left: 6px; }
-.qrc-corner-br { bottom: 6px; right: 6px; }
-
-.qrc-watermark {
-  position: absolute;
-  top: 52%;
-  left: 50%;
-  width: 224px;
-  height: 224px;
-  margin-top: -112px;
-  margin-left: -112px;
-  pointer-events: none;
-  z-index: 0;
-  opacity: 0.78;
-}
-
-.qrc-date-eyebrow {
-  position: relative;
-  z-index: 2;
+.qrc-monogram {
   font-family: var(--font-title);
-  font-size: 7.2px;
-  letter-spacing: 2.6px;
-  color: #6b7c65;
+  font-size: 36px;
   font-weight: 600;
+  letter-spacing: 5.5px;
+  color: #364533;
+  line-height: 1;
+  margin: 0;
+  padding-left: 5.5px; /* compensa el letter-spacing para centrar ópticamente */
+}
+
+.qrc-monogram-amp {
+  color: #c49e55;
+  font-weight: 500;
+  font-family: var(--font-body);
+  font-style: italic;
+  font-size: 38px;
+  letter-spacing: 0;
+  padding: 0 2px;
+}
+
+.qrc-sub-brand {
+  font-family: var(--font-title);
+  font-size: 6.8px;
+  letter-spacing: 3px;
+  color: #8c6d32;
+  font-weight: 700;
   line-height: 1.25;
   margin: 0;
 }
 
+/* Nombres de los novios en cursiva manuscrita elegante (Allura) */
 .qrc-couple-wrap {
-  position: relative;
-  z-index: 2;
-  margin: -2px 0 -4px;
+  width: 100%;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  margin: -3px 0 -2px;
 }
 
 .qrc-couple-names {
-  font-family: var(--font-script);
-  font-size: 38px;
+  font-family: 'Allura', 'Alex Brush', 'Gabriola', 'French Script MT', cursive;
+  font-size: 40px;
   font-weight: 400;
-  color: #3f4f3c;
-  line-height: 1.36;
+  color: #3d4e3a;
+  line-height: 1.26;
   margin: 0;
   white-space: nowrap;
-  transform: translateY(-2px);
 }
 
 .qrc-amp {
   color: #c49e55;
-  font-size: 0.8em;
-  padding: 0 3px;
+  font-size: 0.85em;
+  padding: 0 2px;
 }
 
-.qrc-divider-row {
-  position: relative;
-  z-index: 2;
+/* Separador minimalista dorado */
+.qrc-line-divider {
   display: flex;
   align-items: center;
   justify-content: center;
   gap: 8px;
-  margin: -2px 0 0;
+  width: 100%;
 }
 
-.qrc-crest-svg {
-  width: 66px;
-  height: 12px;
-  flex-shrink: 0;
+.qrc-line {
+  width: 62px;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, rgba(196, 158, 85, 0.92), transparent);
 }
 
-.qrc-divider-diamond {
-  color: #c49e55;
-  font-size: 7px;
+.qrc-diamond {
+  color: #b89143;
+  font-size: 7.5px;
   line-height: 1;
 }
 
+/* Título y texto de llamado a compartir fotos */
 .qrc-photo-heading {
-  position: relative;
-  z-index: 2;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -372,105 +321,110 @@
 
 .qrc-photo-label {
   font-family: var(--font-title);
-  font-size: 9px;
-  letter-spacing: 2.2px;
-  color: #4a5b45;
+  font-size: 8.4px;
+  letter-spacing: 2.3px;
+  color: #465742;
   font-weight: 700;
-  line-height: 1.3;
+  line-height: 1.25;
   margin: 0;
 }
 
 .qrc-photo-desc {
   font-family: var(--font-body);
   font-style: italic;
-  font-size: 12.6px;
+  font-size: 11.8px;
   color: #555c52;
-  line-height: 1.24;
-  max-width: 248px;
+  line-height: 1.22;
+  max-width: 224px;
   margin: 0;
 }
 
-/* Marco protagonista del Código QR (alto contraste garantizado) */
-.qrc-qr-frame {
+/* Marco protagonista del Código QR (estilo arco nupcial y papel algodón) */
+.qrc-qr-stage {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
   position: relative;
-  z-index: 2;
-  padding: 6px;
-  border: 1.5px solid #c9a763;
+}
+
+.qrc-qr-frame {
+  padding: 5px;
+  border: 1.4px solid #c9a763;
   border-radius: 10px;
-  background: linear-gradient(135deg, rgba(255, 255, 255, 0.92) 0%, rgba(250, 245, 235, 0.78) 100%);
-  box-shadow: 0 6px 18px rgba(72, 89, 67, 0.1), inset 0 1px 0 rgba(255, 255, 255, 0.95);
+  background: linear-gradient(145deg, rgba(255, 255, 255, 0.96) 0%, rgba(250, 245, 236, 0.88) 100%);
+  box-shadow: 0 7px 18px rgba(54, 69, 51, 0.12), inset 0 1px 0 rgba(255, 255, 255, 1);
 }
 
 .qrc-qr-quiet {
   background: #ffffff;
-  padding: 10px;
+  padding: 8px;
   border-radius: 6px;
-  border: 1px solid rgba(196, 158, 85, 0.28);
+  border: 0.8px solid rgba(196, 158, 85, 0.28);
   display: flex;
   align-items: center;
   justify-content: center;
 }
 
 .qrc-qr-img {
-  width: 126px;
-  height: 126px;
+  width: 116px;
+  height: 116px;
   display: block;
 }
 
-/* Insignia inferior verde olivo para escanear */
+/* Insignia en verde olivo montada ligeramente sobre la base del marco QR */
 .qrc-scan-pill {
+  margin-top: -9px;
   position: relative;
-  z-index: 2;
+  z-index: 3;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 8px;
-  background: linear-gradient(90deg, #54664e 0%, #62765b 50%, #54664e 100%);
+  gap: 6px;
+  background: linear-gradient(90deg, #4b5d47 0%, #5c7056 50%, #4b5d47 100%);
   border: 1px solid #d4b475;
-  border-radius: 5px;
-  padding: 5px 15px 6px;
-  box-shadow: 0 3px 10px rgba(72, 89, 67, 0.16), inset 0 1px 0 rgba(255, 255, 255, 0.2);
+  border-radius: 20px;
+  padding: 4px 14px 5px;
+  box-shadow: 0 4px 10px rgba(45, 56, 43, 0.2), inset 0 1px 0 rgba(255, 255, 255, 0.2);
 }
 
 .qrc-pill-star {
   color: #f3dfb2;
-  font-size: 7px;
+  font-size: 6px;
   line-height: 1;
 }
 
 .qrc-pill-text {
   font-family: var(--font-title);
-  font-size: 7.2px;
-  letter-spacing: 1.55px;
+  font-size: 6.4px;
+  letter-spacing: 1.4px;
   color: #fffaf0;
   font-weight: 600;
-  line-height: 1.25;
+  line-height: 1.2;
   white-space: nowrap;
 }
 
-/* Cierre editorial */
+/* Cierre editorial limpio */
 .qrc-footer {
-  position: relative;
-  z-index: 2;
   display: flex;
   flex-direction: column;
   align-items: center;
   gap: 1px;
+  max-width: 185px;
 }
 
 .qrc-thanks {
   font-family: var(--font-body);
   font-style: italic;
-  font-size: 11px;
-  color: #5e645b;
+  font-size: 10.6px;
+  color: #4f574d;
   line-height: 1.2;
   margin: 0;
 }
 
 .qrc-location {
   font-family: var(--font-title);
-  font-size: 6px;
-  letter-spacing: 2.1px;
+  font-size: 5.8px;
+  letter-spacing: 2px;
   color: #8c6d32;
   font-weight: 700;
   line-height: 1.3;
