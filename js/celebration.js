@@ -21,7 +21,7 @@ const STAGE_CONTENT = {
     cardTitle: '¡Llegó el Gran Día!',
     cardMessage: 'Nos estamos dando el «Sí» en la Parroquia Inmaculada Concepción. ¡Gracias por acompañarnos!',
     cardActions: [
-      { label: 'Cómo llegar a la Iglesia', href: 'https://maps.google.com/?q=Parroquia+Inmaculada+Concepcion', cls: 'btn btn-gold', external: true },
+      { label: 'Cómo llegar a la Iglesia', href: 'https://maps.app.goo.gl/KzaBopEEFGGQJRR88', cls: 'btn btn-gold', external: true },
       { label: 'Subir tus fotos', href: '#photos', cls: 'btn btn-outline-gold', external: false }
     ],
     floatingLabel: 'Subir fotos',
@@ -36,7 +36,7 @@ const STAGE_CONTENT = {
     cardTitle: '¡A Celebrar!',
     cardMessage: 'Cena, brindis, música y baile en Casino El Campesino. Captura cada instante y compártelo en nuestra galería en vivo.',
     cardActions: [
-      { label: 'Cómo llegar al Salón', href: 'https://maps.google.com/?q=Casino+El+Campesino', cls: 'btn btn-gold', external: true },
+      { label: 'Cómo llegar al Salón', href: 'https://maps.app.goo.gl/3rsG9wACs4yqTYns8', cls: 'btn btn-gold', external: true },
       { label: 'Ver galería en vivo', href: '#liveGallerySection', cls: 'btn btn-olive-gold', external: false }
     ],
     floatingLabel: 'Galería en vivo',
